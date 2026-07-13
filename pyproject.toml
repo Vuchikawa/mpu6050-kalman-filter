@@ -1,0 +1,28 @@
+[project]
+name = "mpu6050-kalman-filter"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Vitor Uchikawa", email = "vitor.uchikawa@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.3.0",
+    "matplotlib>=3.11.0",
+    "numpy>=2.5.1",
+    "pandas>=3.0.3",
+    "pydantic>=2.13.4",
+    "pydantic-settings>=2.14.2",
+    "pyserial>=3.5",
+    "scipy>=1.18.0",
+    "seaborn>=0.13.2",
+    "tqdm>=4.68.4",
+]
+
+[project.scripts]
+main = "mpu6050_kalman_filter.main:main"
+
+[build-system]
+requires = ["uv_build>=0.11.28,<0.12.0"]
+build-backend = "uv_build"
