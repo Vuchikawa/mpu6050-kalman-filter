@@ -91,7 +91,7 @@ for idx, _ in enumerate(time):
     )
 
 # ========================================
-# Figure
+# Figure & Analysis
 # ========================================
 
 fig, (ax_dist, ax_time) = plt.subplots(2, 1)
@@ -111,6 +111,21 @@ hist_mu_angle = np.array([mu_i[0, 0] for mu_i in hist_mu])
 gyro_angle = np.empty_like(time)
 gyro_angle[0] = accelerometer_measurement[0]
 gyro_angle[1:] = gyro_angle[0] + np.cumsum(gyro_measurement[1:] * dt)
+
+# Statistical validation
+mse_accelerometer = float(np.mean((accelerometer_measurement - real_angle) ** 2))
+mse_gyro = float(np.mean((gyro_angle - real_angle) ** 2))
+mse_kalman = float(np.mean((hist_mu_angle - real_angle) ** 2))
+
+kalman_gain_vs_accelerometer = 100.0 * (1.0 - mse_kalman / mse_accelerometer)
+kalman_gain_vs_gyro = 100.0 * (1.0 - mse_kalman / mse_gyro)
+
+print("Validacao estatistica (EQM)")
+print(f"  Acelerometro: {mse_accelerometer:.8f} rad^2")
+print(f"  Giroscopio integrado: {mse_gyro:.8f} rad^2")
+print(f"  Kalman: {mse_kalman:.8f} rad^2")
+print(f"  Ganho Kalman vs acelerometro: {kalman_gain_vs_accelerometer:.2f}%")
+print(f"  Ganho Kalman vs giroscopio integrado: {kalman_gain_vs_gyro:.2f}%")
 
 sns.lineplot(
     x=time,
