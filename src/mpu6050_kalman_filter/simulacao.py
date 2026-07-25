@@ -106,6 +106,12 @@ colors = {
 
 # Timeline graph (below)
 hist_mu_angle = np.array([mu_i[0, 0] for mu_i in hist_mu])
+
+# Gyro integration
+gyro_angle = np.empty_like(time)
+gyro_angle[0] = accelerometer_measurement[0]
+gyro_angle[1:] = gyro_angle[0] + np.cumsum(gyro_measurement[1:] * dt)
+
 sns.lineplot(
     x=time,
     y=real_angle,
@@ -129,7 +135,16 @@ sns.lineplot(
     color=colors["observation"],
     linestyle="-",
     alpha=0.5,
-    label="Medicao sensor",
+    label="Acelerometro",
+)
+sns.lineplot(
+    x=time,
+    y=gyro_angle,
+    ax=ax_time,
+    color=colors["prediction"],
+    linestyle="-",
+    alpha=0.8,
+    label="Giroscopio integrado",
 )
 line_t = ax_time.axvline(
     time[0],
