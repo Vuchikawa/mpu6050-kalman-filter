@@ -1,106 +1,214 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
+import seaborn as sns
+from matplotlib.widgets import Slider
 from scipy.stats import norm
 
 from mpu6050_kalman_filter.kalman import KalmanFilter
 
+rng = np.random.default_rng(seed=42)
+sns.set_theme(style="whitegrid")
+
 # ========================================
-# Inicialização
+# Computation
 # ========================================
 
-# Parâmetros constantes
-dt = 1
-Tmax = 5
+dt = 0.01
+frequency = 0.20
+duration = (1 / frequency) * 4
+time = np.arange(0.0, duration, dt)
+amplitude = np.deg2rad(30.0)
 
-# Processo / Predição
-A = np.array([[1, dt], [0, 1]])
-B = np.array([[dt**2/2], [dt]])
+real_angle = amplitude * np.sin(2.0 * np.pi * frequency * time)
+angular_velocity_real = (
+    amplitude * 2.0 * np.pi * frequency * np.cos(2.0 * np.pi * frequency * time)
+)
 
-sigma_d = 0.25                                   # Desvio padrão de d [m]
-sigma_v = 0.10                                   # Desvio padrão de v [m/s]
-R = np.array([[sigma_d**2, 0], [0, sigma_v**2]]) # Covariância do Processo
+gyro_std = np.deg2rad(0.8)
+accelerometer_std = np.deg2rad(6.0)
 
+gyro_measurement = angular_velocity_real + rng.normal(
+    loc=0.0,
+    scale=gyro_std,
+    size=time.size,
+)
+accelerometer_measurement = real_angle + rng.normal(
+    loc=0.0,
+    scale=accelerometer_std,
+    size=time.size,
+)
 
-# Observação / Correção
+# Process / prediction
+A = np.array([[1, -dt], [0, 1]])
+B = np.array([[dt], [0]])
+R = np.array([[gyro_std**2, 0], [0, 0]])
+
+# Observation / correction
 C = np.array([[1, 0]])
+Q = np.array([[accelerometer_std**2]])
 
-sigma_l = 0.2                    # Desvio padrão de l [m]
-Q = np.array([[sigma_l**2]])     # Covariância da Observação
-
-
-# Inicialização
-v = 2
-mu = np.array([[0], [v]])        # Estado: Posição, Velocidade
-S = np.array([[0, 0], [0, 0]])   # Covariância do Estado
-
-u = np.array([[0]])              # Vamos considerar velocidade constante (a = 0)
+# Initialization
+kalman_filter = KalmanFilter(A, B, C, R, Q)
+mu = np.array([[real_angle[0]], [0.0]])
+S = np.array([[0.0, 0.0], [0.0, 0.0]])
 
 hist_mu: list[npt.NDArray[np.float64]] = []
 hist_z: list[np.float64] = []
+hist_nrm_plt: list[dict[str, npt.NDArray[np.float64]]] = []
 
-mpu6050_filter = KalmanFilter(A, B, C, R, Q)
+for idx, _ in enumerate(time):
+    # Prediction
+    u = np.array([[gyro_measurement[idx]]])
+    mu_pred, S_pred = kalman_filter.predict(mu, S, u)
 
-fig = plt.figure(figsize=(8,6), dpi=100)
-ax = fig.add_subplot(111, aspect='equal')
+    # Correction
+    z = accelerometer_measurement[idx]
+    mu, S = kalman_filter.update(mu_pred, S_pred, z)
+
+    hist_mu.append(mu.copy())
+    hist_z.append(np.float64(z))
+
+    # Gaussian plots
+    x_pred = np.linspace(mu_pred[0] - 0.18, mu_pred[0] + 0.18, 80)
+    y_pred = norm.pdf(x_pred, mu_pred[0], np.sqrt(S_pred[0, 0]))
+
+    x_obs = np.linspace(z - 0.18, z + 0.18, 80)
+    y_obs = norm.pdf(x_obs, z, np.sqrt(Q[0]))
+
+    x_corr = np.linspace(mu[0] - 0.18, mu[0] + 0.18, 80)
+    y_corr = norm.pdf(x_corr, mu[0], np.sqrt(S[0, 0]))
+
+    hist_nrm_plt.append(
+        {
+            "x_pred": x_pred,
+            "y_pred": y_pred,
+            "x_obs": x_obs,
+            "y_obs": y_obs,
+            "x_corr": x_corr,
+            "y_corr": y_corr,
+        }
+    )
 
 # ========================================
-# Processo iterativo
+# Figure
 # ========================================
 
-for t in range(1, Tmax + 1):
-    # Predição
-    mu_pred, S_pred = mpu6050_filter.predict(mu, S, u)
+fig, (ax_dist, ax_time) = plt.subplots(2, 1)
+fig.subplots_adjust(bottom=0.2, hspace=0.6)
+colors = {
+    "prediction": "tab:blue",
+    "observation": "tab:orange",
+    "correction": "tab:green",
+    "real": "dimgray",
+    "selected_time": "tab:red",
+}
 
-    # Correção
-    z = np.float64(np.random.normal(v * t, sigma_l))
-    mu, S = mpu6050_filter.update(mu_pred, S_pred, z)
+# Timeline graph (below)
+hist_mu_angle = np.array([mu_i[0, 0] for mu_i in hist_mu])
+sns.lineplot(
+    x=time,
+    y=real_angle,
+    ax=ax_time,
+    color=colors["real"],
+    linestyle="-",
+    label="Angulo real",
+)
+sns.lineplot(
+    x=time,
+    y=hist_mu_angle,
+    ax=ax_time,
+    color=colors["correction"],
+    linestyle="-",
+    label="Estimativa Kalman",
+)
+sns.lineplot(
+    x=time,
+    y=accelerometer_measurement,
+    ax=ax_time,
+    color=colors["observation"],
+    linestyle="-",
+    alpha=0.5,
+    label="Medicao sensor",
+)
+line_t = ax_time.axvline(
+    time[0],
+    color=colors["selected_time"],
+    linestyle="--",
+    label="t selecionado",
+)
+ax_time.set_xlabel("Tempo [s]")
+ax_time.set_ylabel("Angulo [rad]")
+ax_time.legend(loc="upper right")
 
-    hist_mu.append(mu)
-    hist_z.append(z)
-
-    # Plots das Gaussianas
-    x = np.linspace(mu_pred[0] - 2, mu_pred[0] + 2, 50)
-    y = norm.pdf(x, mu_pred[0], np.sqrt(S_pred[0, 0]))
-    ax.plot(x, y, color="tab:orange", linestyle="-")
-
-    x = np.linspace(z - 1, z + 1, 50)
-    y = norm.pdf(x, z, np.sqrt(Q[0]))
-    ax.plot(x, y, color="tab:blue", linestyle="-")
-
-    x = np.linspace(mu[0] - 1, mu[0] + 1, 50)
-    y = norm.pdf(x, mu[0], np.sqrt(S[0, 0]))
-    ax.plot(x, y, color="tab:green", linestyle="-")
-
-
-ax.axis([0, (Tmax * mu[1]) + mu[1], 0, 3])  # plot boundaries
-ax.grid()
-ax.legend(
-    ["Predição", "Observação", "Correção"],
-    bbox_to_anchor=(0, 1.02, 1, 0.2),
-    mode="expand",
-    borderaxespad=0,
-    ncol=3,
+# Slider
+slider_axis = fig.add_axes((0.20, 0.04, 0.60, 0.03))
+time_slider = Slider(
+    ax=slider_axis,
+    label="Sample",
+    valmin=0,
+    valmax=len(time) - 1,
+    valinit=0,
+    valstep=1,
 )
 
 
-fig = plt.figure(figsize=(8, 4), dpi=100)
-ax = fig.add_subplot(111)
+def update_plot(slider_value: float) -> None:
+    index = int(slider_value)
+    data = hist_nrm_plt[index]
 
-hist_z = np.array(hist_z)
-hist_mu = np.array(hist_mu)
-ax.plot(hist_mu[:, 0], "o-")
-ax.plot(hist_z, "r*-")
-ax.set_title(f"Estimativa posição: {hist_mu[-1, 0]}")
-ax.axis([0, Tmax - 1, 0, mu[0] + 1])
+    current_time = time[index]
+    current_angle_real = real_angle[index]
+
+    x_pred = np.ravel(data["x_pred"])
+    y_pred = np.ravel(data["y_pred"])
+    x_obs = np.ravel(data["x_obs"])
+    y_obs = np.ravel(data["y_obs"])
+    x_corr = np.ravel(data["x_corr"])
+    y_corr = np.ravel(data["y_corr"])
+
+    ax_dist.clear()
+    sns.lineplot(
+        x=x_pred,
+        y=y_pred,
+        ax=ax_dist,
+        color=colors["prediction"],
+        linestyle="-",
+        label="Predicao",
+    )
+    sns.lineplot(
+        x=x_obs,
+        y=y_obs,
+        ax=ax_dist,
+        color=colors["observation"],
+        linestyle="-",
+        label="Observacao",
+    )
+    sns.lineplot(
+        x=x_corr,
+        y=y_corr,
+        ax=ax_dist,
+        color=colors["correction"],
+        linestyle="-",
+        label="Correcao",
+    )
+    ax_dist.axvline(
+        current_angle_real,
+        color=colors["real"],
+        linestyle="--",
+        label="Angulo real",
+    )
+
+    ax_dist.set_xlabel("Angulo [rad]")
+    ax_dist.set_ylabel("Densidade")
+    ax_dist.set_title(f"Distribuicoes em t = {current_time:.2f} s")
+    ax_dist.legend(loc="upper right")
+
+    line_t.set_xdata([current_time, current_time])
+
+    fig.canvas.draw_idle()
 
 
-fig = plt.figure(figsize=(8, 4), dpi=100)
-ax = fig.add_subplot(111)
-
-hist_mu = np.array(hist_mu)
-ax.plot(hist_mu[:, 1], "o-")
-ax.set_title(f"Estimativa velocidade: {hist_mu[-1, 1]}")
-ax.axis([0, Tmax - 1, 0, mu[1] + 1])
-
+time_slider.on_changed(update_plot)
+update_plot(0)
 plt.show()
