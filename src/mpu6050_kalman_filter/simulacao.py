@@ -49,9 +49,9 @@ C = np.array([[1, 0]])
 Q = np.array([[accelerometer_std**2]])
 
 # Initialization
-kalman_filter = KalmanFilter(A, B, C, R, Q)
 mu = np.array([[real_angle[0]], [0.0]])
 S = np.array([[0.0, 0.0], [0.0, 0.0]])
+kalman_filter = KalmanFilter(A, B, C, R, Q, mu, S)
 
 hist_mu: list[npt.NDArray[np.float64]] = []
 hist_z: list[np.float64] = []
@@ -60,11 +60,11 @@ hist_nrm_plt: list[dict[str, npt.NDArray[np.float64]]] = []
 for idx, _ in enumerate(time):
     # Prediction
     u = np.array([[gyro_measurement[idx]]])
-    mu_pred, S_pred = kalman_filter.predict(mu, S, u)
+    mu_pred, S_pred = kalman_filter.predict(u)
 
     # Correction
     z = accelerometer_measurement[idx]
-    mu, S = kalman_filter.update(mu_pred, S_pred, z)
+    mu, S = kalman_filter.update(z)
 
     hist_mu.append(mu.copy())
     hist_z.append(np.float64(z))

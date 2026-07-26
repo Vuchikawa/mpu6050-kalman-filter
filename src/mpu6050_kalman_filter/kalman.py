@@ -10,30 +10,38 @@ class KalmanFilter:
         C: npt.NDArray[np.float64],
         R: npt.NDArray[np.float64],
         Q: npt.NDArray[np.float64],
+        mu0: npt.NDArray[np.float64],
+        S0: npt.NDArray[np.float64],
     ) -> None:
         self.A = A.copy()
         self.B = B.copy()
         self.C = C.copy()
         self.R = R.copy()
         self.Q = Q.copy()
+        self.mu = mu0.copy()
+        self.S = S0.copy()
 
     def predict(
         self,
-        mu: npt.NDArray[np.float64],
-        S: npt.NDArray[np.float64],
         u: npt.NDArray[np.float64],
+        R: npt.NDArray[np.float64] | None = None,
     ):
-        mu_pred = self.A @ mu + self.B @ u
-        S_pred = self.A @ S @ self.A.T + self.R
-        return mu_pred, S_pred
+        if isinstance(R, np.ndarray):
+            self.R = R
+
+        self.mu = self.A @ self.mu + self.B @ u
+        self.S = self.A @ self.S @ self.A.T + self.R
+        return self.mu.copy(), self.S.copy()
 
     def update(
         self,
-        mu_pred: npt.NDArray[np.float64],
-        S_pred: npt.NDArray[np.float64],
         z: np.float64,
+        Q: npt.NDArray[np.float64] | None = None,
     ):
-        K = S_pred @ self.C.T @ np.linalg.inv(self.C @ S_pred @ self.C.T + self.Q)
-        mu_new = mu_pred + K @ (z - self.C @ mu_pred)
-        S_new = S_pred - K @ self.C @ S_pred
-        return mu_new, S_new
+        if isinstance(Q, np.ndarray):
+            self.Q = Q
+
+        K = self.S @ self.C.T @ np.linalg.inv(self.C @ self.S @ self.C.T + self.Q)
+        self.mu = self.mu + K @ (z - self.C @ self.mu)
+        self.S = self.S - K @ self.C @ self.S
+        return self.mu.copy(), self.S.copy()
