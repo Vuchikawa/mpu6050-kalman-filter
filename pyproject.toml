@@ -21,7 +21,9 @@ dependencies = [
 ]
 
 [project.scripts]
-main = "mpu6050_kalman_filter.main:main"
+mpu-live = "mpu6050_kalman_filter.cli.live:main"
+mpu-simulate = "mpu6050_kalman_filter.cli.simulate:main"
+mpu-calibrate = "mpu6050_kalman_filter.cli.calibrate:main"
 
 [build-system]
 requires = ["uv_build>=0.11.28,<0.12.0"]
