@@ -128,7 +128,7 @@ kalman_filter = KalmanFilter(A, B, C, R, Q, mu, S)
 
 # History
 hist_mu: list[npt.NDArray[np.float64]] = [mu.copy()]
-hist_z: list[np.float64] = [np.float64(np.rad2deg(z))]
+hist_z: list[np.float64] = [np.float64(z)]
 hist_gyro: list[np.float64] = [np.float64(z)]
 instants = [0.0]
 
