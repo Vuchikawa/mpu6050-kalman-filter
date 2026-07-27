@@ -28,8 +28,8 @@ void loop() {
     // [m/s^2, rad/s and °C]
     char jsonLine[160];
     snprintf(jsonLine, sizeof(jsonLine),
-             "{\"Ax\": %.2f, \"Ay\": %.2f, \"Az\": %.2f, \"Gx\": %.2f, \"Gy\": "
-             "%.2f, \"Gz\": %.2f, \"T\": %.2f}",
+             "{\"Ax\": %.6f, \"Ay\": %.6f, \"Az\": %.6f, \"Gx\": %.6f, \"Gy\": "
+             "%.6f, \"Gz\": %.6f, \"T\": %.6f}",
              a.acceleration.x, a.acceleration.y, a.acceleration.z, g.gyro.x,
              g.gyro.y, g.gyro.z, temp.temperature);
     Serial.println(jsonLine);
