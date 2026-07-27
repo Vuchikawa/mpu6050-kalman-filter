@@ -3,62 +3,19 @@ import time
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
-import serial
-from pydantic import BaseModel
 
 from mpu6050_kalman_filter.kalman import KalmanFilter
+from mpu6050_kalman_filter.sources import SerialSource
 
 # Constants
 PORT = "COM3"
 BAUD_RATE = 115200
 PLOT_WINDOW_SECONDS = 10.0
 GRAVITY = 9.80665
-REQUIRED_FIELDS = {"Ax", "Ay", "Az", "Gx", "Gy", "Gz", "T"}
 GYRO_STD = np.float64(0.0007018408775055646)
 GYRO_BIAS = np.float64(-0.05599570266666667)
 AY_STD = np.float64(0.013812062450142645)
 AZ_STD = np.float64(0.020087826153220245)
-
-
-# Data models
-class SensorReading(BaseModel):
-    Ax: float
-    Ay: float
-    Az: float
-    Gx: float
-    Gy: float
-    Gz: float
-    T: float
-
-
-# Data sources
-class SerialSource:
-    def __init__(self, port: str, baud_rate: int, timeout: float | None = None):
-        self.serial = serial.Serial(port, baud_rate, timeout=timeout)
-        self.serial.reset_input_buffer()
-
-    def read_sample(self) -> SensorReading:
-        while True:
-            # Block until at least one full line is available.
-            latest_line = self.serial.readline()
-            if not latest_line:
-                continue
-
-            # Drain queued lines and keep only the newest one.
-            while self.serial.in_waiting > 0:
-                line = self.serial.readline()
-                if line:
-                    latest_line = line
-
-            decoded = latest_line.decode("utf-8", errors="replace").strip()
-            if not decoded:
-                continue
-
-            return SensorReading.model_validate_json(decoded)
-
-    def close(self) -> None:
-        if self.serial.is_open:
-            self.serial.close()
 
 
 # Kalman matrices
