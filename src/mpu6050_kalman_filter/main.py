@@ -164,13 +164,18 @@ try:
         theta_kalman = [np.rad2deg(value[0, 0]) for value in hist_mu]
         theta_gyro = [np.rad2deg(value) for value in hist_gyro]
         theta_z = [np.rad2deg(value) for value in hist_z]
-        
-        line_theta.set_data(instants, theta_kalman)
-        line_acc.set_data(instants, theta_z)
-        line_gyro.set_data(instants, theta_gyro)
 
         window_start = max(0.0, instants[-1] - PLOT_WINDOW_SECONDS)
-        ax.set_xlim(window_start, window_start + PLOT_WINDOW_SECONDS)
+        window_end = window_start + PLOT_WINDOW_SECONDS
+        window_index = next(
+            index for index, instant in enumerate(instants) if instant >= window_start
+        )
+
+        line_theta.set_data(instants[window_index:], theta_kalman[window_index:])
+        line_acc.set_data(instants[window_index:], theta_z[window_index:])
+        line_gyro.set_data(instants[window_index:], theta_gyro[window_index:])
+
+        ax.set_xlim(window_start, window_end)
         ax.relim()
         ax.autoscale_view(scalex=False, scaley=True)
 
