@@ -24,11 +24,7 @@ class KalmanFilter:
     def predict(
         self,
         u: npt.NDArray[np.float64],
-        R: npt.NDArray[np.float64] | None = None,
     ):
-        if isinstance(R, np.ndarray):
-            self.R = R
-
         self.mu = self.A @ self.mu + self.B @ u
         self.S = self.A @ self.S @ self.A.T + self.R
         return self.mu.copy(), self.S.copy()
@@ -36,11 +32,7 @@ class KalmanFilter:
     def update(
         self,
         z: np.float64,
-        Q: npt.NDArray[np.float64] | None = None,
     ):
-        if isinstance(Q, np.ndarray):
-            self.Q = Q
-
         K = self.S @ self.C.T @ np.linalg.inv(self.C @ self.S @ self.C.T + self.Q)
         self.mu = self.mu + K @ (z - self.C @ self.mu)
         self.S = self.S - K @ self.C @ self.S
