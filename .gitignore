@@ -54,6 +54,7 @@ __pypackages__/
 *.pid
 *.rdb
 *.aof
+*.csv
 db.sqlite3
 db.sqlite3-journal
 
