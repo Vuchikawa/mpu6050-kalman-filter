@@ -8,16 +8,16 @@ class KalmanFilter:
         A: npt.NDArray[np.float64],
         B: npt.NDArray[np.float64],
         C: npt.NDArray[np.float64],
-        R: npt.NDArray[np.float64],
         Q: npt.NDArray[np.float64],
+        R: npt.NDArray[np.float64],
         mu0: npt.NDArray[np.float64],
         S0: npt.NDArray[np.float64],
     ) -> None:
         self.A = A.copy()
         self.B = B.copy()
         self.C = C.copy()
-        self.R = R.copy()
         self.Q = Q.copy()
+        self.R = R.copy()
         self.mu = mu0.copy()
         self.S = S0.copy()
 
@@ -26,14 +26,14 @@ class KalmanFilter:
         u: npt.NDArray[np.float64],
     ):
         self.mu = self.A @ self.mu + self.B @ u
-        self.S = self.A @ self.S @ self.A.T + self.R
+        self.S = self.A @ self.S @ self.A.T + self.Q
         return self.mu.copy(), self.S.copy()
 
     def update(
         self,
         z: np.float64,
     ):
-        K = self.S @ self.C.T @ np.linalg.inv(self.C @ self.S @ self.C.T + self.Q)
+        K = self.S @ self.C.T @ np.linalg.inv(self.C @ self.S @ self.C.T + self.R)
         self.mu = self.mu + K @ (z - self.C @ self.mu)
         self.S = self.S - K @ self.C @ self.S
         return self.mu.copy(), self.S.copy()

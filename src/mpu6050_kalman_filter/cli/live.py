@@ -19,16 +19,16 @@ AZ_STD = np.float64(0.020087826153220245)
 
 
 # Kalman matrices
-def calculate_R(
+def calculate_Q(
     dt: np.float64,
     gyro_std: np.float64,
 ):
     """Gyroscope/process"""
-    R = np.array([[(dt**2) * (gyro_std**2), 0], [0, 0]])
-    return R
+    Q = np.array([[(dt**2) * (gyro_std**2), 0], [0, 0]])
+    return Q
 
 
-def calculate_Q(
+def calculate_R(
     az: np.float64,
     ay_std: np.float64,
     ay: np.float64,
@@ -37,8 +37,8 @@ def calculate_Q(
     """Accelerometer"""
     num = az**2 * ay_std**2 + ay**2 * az_std**2
     den = (ay**2 + az**2) ** 2
-    Q = np.array([[num / den]])
-    return Q
+    R = np.array([[num / den]])
+    return R
 
 
 def calculate_A(dt: np.float64):
@@ -85,9 +85,9 @@ def main() -> None:
     mu = np.array([[z], [GYRO_BIAS]])
     S = np.array([[0.0, 0.0], [0.0, 0.0]])
     C = np.array([[1, 0]])
-    Q = calculate_Q(np.float64(sample.Az), AY_STD, np.float64(sample.Ay), AZ_STD)
-    R = calculate_R(dt, GYRO_STD)
-    kalman_filter = KalmanFilter(A, B, C, R, Q, mu, S)
+    R = calculate_R(np.float64(sample.Az), AY_STD, np.float64(sample.Ay), AZ_STD)
+    Q = calculate_Q(dt, GYRO_STD)
+    kalman_filter = KalmanFilter(A, B, C, Q, R, mu, S)
 
     # History
     hist_mu: list[npt.NDArray[np.float64]] = [mu.copy()]
@@ -105,10 +105,10 @@ def main() -> None:
             # Matrices
             kalman_filter.A = calculate_A(dt)
             kalman_filter.B = calculate_B(dt)
-            kalman_filter.Q = calculate_Q(
+            kalman_filter.R = calculate_R(
                 np.float64(sample.Az), AY_STD, np.float64(sample.Ay), AZ_STD
             )
-            kalman_filter.R = calculate_R(dt, GYRO_STD)
+            kalman_filter.Q = calculate_Q(dt, GYRO_STD)
 
             # Predict
             u = np.array([[sample.Gx]])

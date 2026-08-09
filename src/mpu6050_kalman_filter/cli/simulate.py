@@ -48,16 +48,16 @@ def main() -> None:
     # Process / prediction
     A = np.array([[1, -dt], [0, 1]])
     B = np.array([[dt], [0]])
-    R = np.array([[gyro_std**2, 0], [0, 0]])
+    Q = np.array([[gyro_std**2, 0], [0, 0]])
 
     # Observation / correction
     C = np.array([[1, 0]])
-    Q = np.array([[accelerometer_std**2]])
+    R = np.array([[accelerometer_std**2]])
 
     # Initialization
     mu = np.array([[real_angle[0]], [0.0]])
     S = np.array([[0.0, 0.0], [0.0, 0.0]])
-    kalman_filter = KalmanFilter(A, B, C, R, Q, mu, S)
+    kalman_filter = KalmanFilter(A, B, C, Q, R, mu, S)
 
     # History
     hist_mu: list[npt.NDArray[np.float64]] = []
@@ -85,7 +85,7 @@ def main() -> None:
         y_pred = norm.pdf(x_pred, mu_pred[0], np.sqrt(S_pred[0, 0]))
 
         x_obs = np.linspace(z - visible_tail, z + visible_tail, 80)
-        y_obs = norm.pdf(x_obs, z, np.sqrt(Q[0]))
+        y_obs = norm.pdf(x_obs, z, np.sqrt(R[0]))
 
         x_corr = np.linspace(mu[0] - visible_tail, mu[0] + visible_tail, 80)
         y_corr = norm.pdf(x_corr, mu[0], np.sqrt(S[0, 0]))

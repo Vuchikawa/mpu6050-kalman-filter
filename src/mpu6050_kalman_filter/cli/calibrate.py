@@ -31,7 +31,7 @@ def main() -> None:
         df = pd.read_csv(CSV_PATH)
 
     # ========================================
-    # Q matrix calibration (accelerometer)
+    # R matrix calibration (accelerometer)
     # ========================================
 
     df["theta"] = np.arctan2(df["Ay"], df["Az"])
@@ -56,7 +56,7 @@ def main() -> None:
     print(f"\t std : {Az_std}")
 
     # ========================================
-    # R matrix calibration (gyroscope)
+    # Q matrix calibration (gyroscope)
     # ========================================
     gx_mean = df["Gx"].mean()
     gx_var = df["Gx"].var()
