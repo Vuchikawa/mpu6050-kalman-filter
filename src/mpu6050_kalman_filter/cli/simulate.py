@@ -9,6 +9,8 @@ from mpu6050_kalman_filter.kalman import KalmanFilter
 
 
 def main() -> None:
+    """Simula os sensores e exibe o desempenho do filtro de Kalman."""
+
     rng = np.random.default_rng(seed=42)
     sns.set_theme(style="whitegrid")
 
@@ -202,6 +204,8 @@ def main() -> None:
     )
 
     def update_plot(slider_value: float) -> None:
+        """Atualiza os gráficos para a amostra escolhida no controle."""
+
         # Read selected sample
         index = int(slider_value)
         data = hist_nrm_plt[index]

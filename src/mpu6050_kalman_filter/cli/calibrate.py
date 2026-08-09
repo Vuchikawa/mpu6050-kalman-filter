@@ -14,6 +14,8 @@ CSV_PATH = Path("Data") / "raw" / "calibration.csv"
 
 
 def main() -> None:
+    """Coleta ou carrega amostras e calcula estatísticas de calibração."""
+
     readings: list[SensorReading] = []
 
     if OVERWRITE or not CSV_PATH.exists():

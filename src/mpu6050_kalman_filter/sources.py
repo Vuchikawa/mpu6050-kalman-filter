@@ -3,6 +3,8 @@ from pydantic import BaseModel
 
 
 class SensorReading(BaseModel):
+    """Representa uma leitura dos eixos e da temperatura do sensor."""
+
     Ax: float
     Ay: float
     Az: float
@@ -13,11 +15,17 @@ class SensorReading(BaseModel):
 
 
 class SerialSource:
+    """Fornece leituras do sensor recebidas por uma porta serial."""
+
     def __init__(self, port: str, baud_rate: int, timeout: float | None = None):
+        """Abre a conexão serial com os parâmetros informados."""
+
         self.serial = serial.Serial(port, baud_rate, timeout=timeout)
         self.serial.reset_input_buffer()
 
     def read_sample(self) -> SensorReading:
+        """Lê e valida a amostra completa mais recente disponível."""
+
         while True:
             # Block until at least one full line is available.
             latest_line = self.serial.readline()
@@ -37,5 +45,7 @@ class SerialSource:
             return SensorReading.model_validate_json(decoded)
 
     def close(self) -> None:
+        """Fecha a conexão serial, caso ela esteja aberta."""
+
         if self.serial.is_open:
             self.serial.close()

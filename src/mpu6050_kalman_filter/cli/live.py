@@ -23,7 +23,8 @@ def calculate_Q(
     dt: np.float64,
     gyro_std: np.float64,
 ):
-    """Gyroscope/process"""
+    """Calcula a covariância do ruído do processo pelo giroscópio."""
+
     Q = np.array([[(dt**2) * (gyro_std**2), 0], [0, 0]])
     return Q
 
@@ -34,7 +35,8 @@ def calculate_R(
     ay: np.float64,
     az_std: np.float64,
 ):
-    """Accelerometer"""
+    """Calcula a variância angular propagada do acelerômetro."""
+
     num = az**2 * ay_std**2 + ay**2 * az_std**2
     den = (ay**2 + az**2) ** 2
     R = np.array([[num / den]])
@@ -42,15 +44,21 @@ def calculate_R(
 
 
 def calculate_A(dt: np.float64):
+    """Monta a matriz de transição para o intervalo informado."""
+
     return np.array([[1, -dt], [0, 1]])
 
 
 def calculate_B(dt: np.float64):
+    """Monta a matriz de controle para o intervalo informado."""
+
     return np.array([[dt], [0]])
 
 
 # Main routine
 def main() -> None:
+    """Lê o sensor, estima o ângulo e atualiza o gráfico em tempo real."""
+
     # Plot
     plt.ion()
     fig, ax = plt.subplots()
