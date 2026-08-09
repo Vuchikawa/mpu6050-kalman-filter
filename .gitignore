@@ -43,6 +43,7 @@ profile_default/
 ipython_config.py
 
 # Tool-specific local state
+uv.lock
 .pdm-python
 .pdm-build/
 __pypackages__/
@@ -63,4 +64,3 @@ db.sqlite3-journal
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 tempCodeRunnerFile.py
-
