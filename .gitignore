@@ -43,6 +43,7 @@ profile_default/
 ipython_config.py
 
 # Tool-specific local state
+.python-version
 uv.lock
 .pdm-python
 .pdm-build/
