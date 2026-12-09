@@ -13,7 +13,14 @@ O repositório inclui:
 - uma simulação com análise do erro quadrático médio (EQM);
 - leitura e visualização do ângulo em tempo real pela porta serial;
 - uma rotina de coleta e análise de dados para calibração;
-- firmwares para ESP32 com Arduino e para STM32F446.
+- firmwares para ESP32 com Arduino e para STM32F446;
+- relatório e slides da apresentação em `docs/`.
+
+## Documentação e apresentação
+
+- **Vídeo da apresentação:** [https://youtu.be/38TkMYhwtKA](https://youtu.be/38TkMYhwtKA)
+- **Slides da apresentação:** [`docs/presentation.pdf`](docs/presentation.pdf)
+- **Relatório:** [`docs/report.pdf`](docs/report.pdf)
 
 ## Como funciona
 
@@ -216,6 +223,9 @@ O gráfico mostra, em uma janela móvel de 10 segundos, o ângulo obtido pelo ac
 
 ```text
 .
+├── docs/
+│   ├── presentation.pdf     # Slides da apresentação
+│   └── report.pdf           # Relatório do projeto
 ├── firmware/
 │   ├── esp32-arduino/       # Firmware Arduino com PlatformIO
 │   └── stm32-cube/          # Firmware STM32CubeMX com HAL e FreeRTOS
